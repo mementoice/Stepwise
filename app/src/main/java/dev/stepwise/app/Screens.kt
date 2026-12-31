@@ -27,6 +27,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 
@@ -229,6 +230,8 @@ fun Settings(vm: AppModel) {
         }
         Text("AI actions send your input to your provider. History stays on this device.",
             Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        Text("Updates", Modifier.padding(top = 8.dp, bottom = 8.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
+        Column(Modifier.clipGroup(), verticalArrangement = Arrangement.spacedBy(3.dp)) { UpdatePreference() }
     }
     if (setup) ModalBottomSheet(onDismissRequest = { setup = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         AiSetup(vm) { setup = false }
@@ -236,6 +239,28 @@ fun Settings(vm: AppModel) {
 }
 
 private fun Modifier.clipGroup() = this.clip(RoundedCornerShape(28.dp))
+
+/** Check for updates: finds the newest CI build on GitHub, downloads it and opens the installer. */
+@Composable
+private fun UpdatePreference() {
+    val context = LocalContext.current
+    val pulse = LocalPulse.current
+    val state by AppUpdater.state.collectAsState()
+    val installed = remember { AppUpdater.installedBuild(context) }
+    val ui = state.ui(installed)
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp))
+        .padding(horizontal = 20.dp, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text("Check for updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                Text(ui.summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            FilledTonalButton(onClick = { pulse(Confirm); ui.onClick(context) }, enabled = ui.enabled) { Text(ui.button) }
+        }
+        val downloading = state as? UpdateState.Downloading
+        if (downloading != null) LinearProgressIndicator(progress = { downloading.progress }, modifier = Modifier.fillMaxWidth())
+    }
+}
 
 @Composable
 private fun AiSetup(vm: AppModel, close: () -> Unit) {

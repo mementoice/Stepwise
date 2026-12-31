@@ -4,6 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.0.21"
     id("com.google.devtools.ksp") version "2.0.21-1.0.28"
 }
+// Set by CI from the RELEASE_KEYSTORE_BASE64 secret; absent everywhere else.
+val releaseKeystore: File? = System.getenv("RELEASE_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+
 android {
     namespace = "dev.stepwise.app"
     compileSdk = 35
@@ -11,7 +14,9 @@ android {
         applicationId = "dev.stepwise.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        // CI numbers each build, so a newer APK installs over an older one; the number is also
+        // the GitHub Release tag that Settings > Check for updates compares against.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.1.0"
     }
     compileOptions {
@@ -20,11 +25,21 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    // The private release key. It lives only in GitHub Actions secrets; CI decodes it to a
+    // temporary file and passes the path and password in these variables.
+    if (releaseKeystore != null) signingConfigs.create("private") {
+        storeFile = releaseKeystore
+        storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+        keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "release"
+        keyPassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+    }
     buildTypes.getByName("release") {
         isMinifyEnabled = true
         isShrinkResources = true
-        // Personal sideload: the debug key lets this update the installed app and keep its data.
-        signingConfig = signingConfigs.getByName("debug")
+        // CI signs with the private key and publishes the APK as a GitHub Release, which
+        // Settings > Check for updates installs. Without the key (pull requests, local builds)
+        // it falls back to the debug key.
+        signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "private" else "debug")
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
     }
 }

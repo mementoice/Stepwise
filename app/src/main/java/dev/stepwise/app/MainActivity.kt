@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // A fresh start means any downloaded update has been installed or dropped.
+        if (savedInstanceState == null) AppUpdater.cleanUp(this)
         setContent {
             val vm = model
             val dark = when (vm.theme) {
