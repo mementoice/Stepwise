@@ -253,6 +253,7 @@ private fun UpdatePreference() {
         }
         val downloading = state as? UpdateState.Downloading
         if (downloading != null) LinearProgressIndicator(progress = { downloading.progress }, modifier = Modifier.fillMaxWidth())
+        UpdateNotes(state, installed)
     }
 }
 

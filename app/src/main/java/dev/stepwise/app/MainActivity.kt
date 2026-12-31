@@ -66,7 +66,10 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalPulse provides { kind ->
                     if (vm.haptics) view.performHapticFeedback(kind)
                     Unit
-                }) { if (vm.ready) ThemeReveal { Shell(vm) } }
+                }) {
+                    if (vm.ready) ThemeReveal { Shell(vm) }
+                    WhatsNewAfterUpdate()
+                }
             }
         }
     }

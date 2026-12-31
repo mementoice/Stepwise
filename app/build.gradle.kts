@@ -55,3 +55,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
+
+// CHANGELOG.md at the repository's root is bundled as an asset, so the app can show what's new.
+val changelogAssets = layout.buildDirectory.dir("generated/changelog")
+val copyChangelog = tasks.register<Copy>("copyChangelog") {
+    from(rootProject.file("CHANGELOG.md"))
+    into(changelogAssets)
+}
+android.sourceSets.getByName("main").assets.srcDir(changelogAssets)
+tasks.named("preBuild") { dependsOn(copyChangelog) }
