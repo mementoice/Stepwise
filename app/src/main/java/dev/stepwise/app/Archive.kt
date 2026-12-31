@@ -28,14 +28,14 @@ import java.time.format.FormatStyle
 
 private val Ink = Color(0xff192e27)
 
-private val Tool.tint get() = when (this) {
+internal val Tool.tint get() = when (this) {
     Tool.Tasks -> Color(0xffc8ef99)
     Tool.Compiler -> Color(0xffdcd5ff)
     Tool.Estimator -> Color(0xffffdfad)
     Tool.Judge -> Color(0xffbae7ed)
 }
 
-private val Tool.symbol get() = when (this) {
+internal val Tool.symbol get() = when (this) {
     Tool.Tasks -> R.drawable.ph_magic_wand_duotone
     Tool.Compiler -> R.drawable.ph_list_checks_duotone
     Tool.Estimator -> R.drawable.ph_timer_duotone

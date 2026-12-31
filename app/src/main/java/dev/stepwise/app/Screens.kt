@@ -136,14 +136,8 @@ fun Editor(vm: AppModel, tool: Tool, active: Boolean) {
                     TaskRow(vm, step, steps, depth, next == rows.size || rows[next].second == 0)
                 }
             }
-        } else if (entry.input == draft.trim()) {
-            if (steps.isNotEmpty()) {
-                items(steps, key = { it.id }) { Text("•  ${it.text}", Modifier.animateItem()) }
-                item { Button(onClick = { pulse(Confirm); vm.addList(steps) }, enabled = !vm.busy) { Text("Create Magic ToDo list") } }
-            }
-            if (entry.result.isNotEmpty()) item(key = entry.id) {
-                Box(Modifier.animateItem()) { SelectionContainer { Text(entry.result) } }
-            }
+        } else if (entry.input == draft.trim() && (steps.isNotEmpty() || entry.result.isNotBlank())) {
+            item(key = entry.id) { ResultCard(vm, tool, entry, steps, Modifier.animateItem()) }
         }
     }
 }
