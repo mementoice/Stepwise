@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
                 }) {
                     if (vm.ready) ThemeReveal { Shell(vm) }
                     WhatsNewAfterUpdate()
+                    UpdatePopup()
                 }
             }
         }
