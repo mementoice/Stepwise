@@ -17,7 +17,7 @@ android {
         // CI numbers each build, so a newer APK installs over an older one; the number is also
         // the GitHub Release tag that Settings > Check for updates compares against.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "0.1.0"
+        versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "dev"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

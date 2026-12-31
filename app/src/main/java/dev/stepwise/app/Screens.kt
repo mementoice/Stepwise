@@ -240,13 +240,13 @@ fun Settings(vm: AppModel) {
 
 private fun Modifier.clipGroup() = this.clip(RoundedCornerShape(28.dp))
 
-/** Check for updates: finds the newest CI build on GitHub, downloads it and opens the installer. */
+/** Check for updates: finds the newest released version on GitHub, downloads it and opens the installer. */
 @Composable
 private fun UpdatePreference() {
     val context = LocalContext.current
     val pulse = LocalPulse.current
     val state by AppUpdater.state.collectAsState()
-    val installed = remember { AppUpdater.installedBuild(context) }
+    val installed = remember { AppUpdater.installed(context) }
     val ui = state.ui(installed)
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp))
         .padding(horizontal = 20.dp, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
